@@ -1,0 +1,31 @@
+<!doctype html>
+<html th:lang="${site.language}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta content="IE=edge" http-equiv="X-UA-Compatible" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title th:text="|订单提交成功 - ${site.title}|"></title>
+    <th:block th:replace="~{shop/modules/style}" />
+    <th:block th:replace="~{shop/modules/script}" />
+    <th:block th:replace="~{shop/modules/custom-styles}" />
+  </head>
+  <body>
+    <div class="shop-entry">
+      <div class="shop-success">
+        <div class="shop-success__icon">✓</div>
+        <h1 class="shop-success__title">订单提交成功</h1>
+        <p class="shop-success__desc">感谢您的购买，请通过订单通知邮件中的链接查看订单详情。</p>
+        <div class="shop-success__actions">
+          <a href="/shop/products" class="shop-btn shop-btn-primary shop-btn-lg">继续购物</a>
+          <a
+            th:if="${authenticated}"
+            href="/uc/shop/orders"
+            class="shop-btn shop-btn-secondary shop-btn-lg"
+          >
+            查看订单
+          </a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
