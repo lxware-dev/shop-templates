@@ -35,6 +35,15 @@
 6. `shop/order.html`：订单详情页面（游客可通过邮箱重新获取访问链接）
 7. `shop/payments/alipay-redirect.html`：支付宝跳转中间页，由支付插件渲染
 
+除了整页模板之外，`shop/modules` 下的片段也可以单独复用，例如商品卡片列表：
+
+```html
+<!-- 参数为商品列表，既可以传 productPage.items，也可以传自定义的商品集合 -->
+<th:block th:replace="~{shop/modules/product-card :: productList(${productPage.items})}" />
+```
+
+产品详情页（`shop/product.html`）的「相关商品」区域同样使用这个片段，渲染在后台为商品配置的相关商品列表；自定义详情页时可以直接复用，也可以按需替换为其他展示方式。
+
 示例仓库：[lxware-dev/theme-shop-starter](https://github.com/lxware-dev/theme-shop-starter)
 
 ## 二次开发
@@ -70,6 +79,6 @@
    ```
 
 6. 编译主题静态资源
-7. 在 `templates/shop` 目录创建上述的模板，内容可参考当前仓库
+7. 在 `templates/shop` 目录创建上述的模板，内容可参考当前仓库。注意 `shop/modules/product.html` 依赖 `shop/modules/product-card.html` 中的商品卡片片段，自定义商品详情页或产品列表页时需要一并复制
 
 示例仓库：[lxware-dev/theme-shop-advanced-starter](https://github.com/lxware-dev/theme-shop-advanced-starter)

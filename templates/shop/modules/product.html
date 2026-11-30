@@ -76,5 +76,13 @@
         </tbody>
       </table>
     </section>
+
+    <section
+      class="shop-product-content__section"
+      th:if="${relatedProducts != null and !#lists.isEmpty(relatedProducts)}"
+    >
+      <h2 class="shop-product-content__heading">相关商品</h2>
+      <th:block th:replace="~{shop/modules/product-card :: productList(${relatedProducts})}" />
+    </section>
   </div>
 </div>
