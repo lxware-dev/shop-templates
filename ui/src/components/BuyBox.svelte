@@ -102,6 +102,9 @@
   };
 
   let variants = $derived(productQuery.data?.productVariants || []);
+  let hasPriceRange = $derived(
+    (productQuery.data?.minPrice ?? 0) !== (productQuery.data?.maxPrice ?? 0)
+  );
   let specDefinitions = $derived(
     ((productQuery.data?.specDefinition || []) as SpecDefinitionWithDefault[]).filter(
       (spec) => spec.usedForSku
@@ -461,10 +464,14 @@
             {#if selectedVariant}
               {formatPrice(selectedVariant.price || 0)}
             {:else if variants.length > 0}
-              {[
-                formatPrice(productQuery.data?.minPrice || 0),
-                formatPrice(productQuery.data?.maxPrice || 0),
-              ].join(' - ')}
+              {#if hasPriceRange}
+                {[
+                  formatPrice(productQuery.data?.minPrice || 0),
+                  formatPrice(productQuery.data?.maxPrice || 0),
+                ].join(' - ')}
+              {:else}
+                {formatPrice(productQuery.data?.minPrice || 0)}
+              {/if}
             {:else}
               {formatPrice(0)}
             {/if}
