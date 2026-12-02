@@ -461,10 +461,11 @@
             {#if selectedVariant}
               {formatPrice(selectedVariant.price || 0)}
             {:else if variants.length > 0}
-              {[
-                formatPrice(productQuery.data?.minPrice || 0),
-                formatPrice(productQuery.data?.maxPrice || 0),
-              ].join(' - ')}
+              {@const minPrice = productQuery.data?.minPrice || 0}
+              {@const maxPrice = productQuery.data?.maxPrice || 0}
+              {minPrice === maxPrice
+                ? formatPrice(minPrice)
+                : [formatPrice(minPrice), formatPrice(maxPrice)].join(' - ')}
             {:else}
               {formatPrice(0)}
             {/if}
