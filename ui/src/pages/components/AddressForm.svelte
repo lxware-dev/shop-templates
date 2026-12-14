@@ -70,12 +70,6 @@
       areaCode = undefined;
     }
   });
-
-  $effect(() => {
-    if (provinceCode) {
-      onProvinceChange?.(provinceCode);
-    }
-  });
 </script>
 
 <div class="shop-checkout__form-row">
@@ -100,6 +94,7 @@
       class="shop-select"
       name="userAddress.provinceCode"
       bind:value={provinceCode}
+      onchange={() => onProvinceChange?.(provinceCode)}
       required
     >
       <option value="">{$i18n.t('addressForm.provincePlaceholder')}</option>

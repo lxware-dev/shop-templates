@@ -117,13 +117,24 @@
         queryClient.setQueryData(['shop:checkout:context', contextId], data);
       },
       onError: () => {
+        lastShippingEstimateKey = '';
         toast.error(get(i18n).t('checkout.shippingEstimateFailed'));
       },
     }),
     () => queryClient
   );
 
+  let lastShippingEstimateKey = '';
+
   function requestShippingEstimate(input: { selectedAddressId?: number; provinceCode?: string }) {
+    const key =
+      input.selectedAddressId != null
+        ? `address:${input.selectedAddressId}`
+        : `province:${input.provinceCode ?? ''}`;
+    if (key === lastShippingEstimateKey) {
+      return;
+    }
+    lastShippingEstimateKey = key;
     estimateShippingMutation.mutate(input);
   }
 
