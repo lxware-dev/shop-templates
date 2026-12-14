@@ -113,6 +113,12 @@
         color: var(--shop-color-success);
       }
     }
+
+    &--shipping-detail {
+      margin-top: calc(-1 * var(--shop-spacing-xs));
+      font-size: var(--shop-font-size-sm);
+      color: var(--shop-gray-500);
+    }
   }
 }
 

@@ -103,6 +103,48 @@
     (myCouponsQuery.data ?? []).filter((c) => c.status === 'AVAILABLE')
   );
 
+  const estimateShippingMutation = createMutation(
+    () => ({
+      mutationFn: async (input: { selectedAddressId?: number; provinceCode?: string }) => {
+        return await ky
+          .post<CheckoutContextResponse>(`/shop/checkout/${contextId}/shipping`, {
+            json: input,
+            headers: { 'X-XSRF-TOKEN': csrfToken },
+          })
+          .json();
+      },
+      onSuccess: (data) => {
+        queryClient.setQueryData(['shop:checkout:context', contextId], data);
+      },
+      onError: () => {
+        toast.error(get(i18n).t('checkout.shippingEstimateFailed'));
+      },
+    }),
+    () => queryClient
+  );
+
+  function requestShippingEstimate(input: { selectedAddressId?: number; provinceCode?: string }) {
+    estimateShippingMutation.mutate(input);
+  }
+
+  function handleAddressSelect(value: string) {
+    if (!value) {
+      selectedAddressId = undefined;
+      requestShippingEstimate({});
+      return;
+    }
+    const addressId = Number(value);
+    selectedAddressId = addressId;
+    requestShippingEstimate({ selectedAddressId: addressId });
+  }
+
+  function handleProvinceChange(code?: string) {
+    if (isAuthenticated && selectedAddressId) {
+      return;
+    }
+    requestShippingEstimate(code ? { provinceCode: code } : {});
+  }
+
   let selectedCouponIds = $state<number[]>([]);
   let couponSelectionInitialized = $state(false);
   let couponError = $state('');
@@ -279,6 +321,8 @@
 
   const rejectedCoupons = $derived(contextQuery.data?.calculateResult?.rejectedCoupons ?? []);
 
+  const shippingDetails = $derived(contextQuery.data?.calculateResult?.shippingDetails ?? []);
+
   const hasCoupons = $derived(appliedCoupons.length > 0);
 
   const rejectedCouponMap = $derived(
@@ -344,11 +388,18 @@
     );
   }
 
+  let addressInitialized = $state(false);
+
   $effect(() => {
-    if (addressQuery.isFetched) {
+    if (!addressInitialized && addressQuery.isFetched) {
       const addresses = addressQuery.data ?? [];
       const defaultAddress = addresses.find((address) => address.isDefault);
-      selectedAddressId = defaultAddress?.id || addresses[0]?.id;
+      addressInitialized = true;
+      const initialAddressId = defaultAddress?.id || addresses[0]?.id;
+      if (initialAddressId) {
+        selectedAddressId = initialAddressId;
+        requestShippingEstimate({ selectedAddressId: initialAddressId });
+      }
     }
   });
 
@@ -441,7 +492,8 @@
                       class="shop-select"
                       id="address-selector"
                       name="selectedAddressId"
-                      bind:value={selectedAddressId}
+                      value={selectedAddressId ?? ''}
+                      onchange={(event) => handleAddressSelect(event.currentTarget.value)}
                     >
                       {#each addressQuery.data ?? [] as address (address.id)}
                         <option value={address.id}>
@@ -459,7 +511,7 @@
                   </div>
                 {/if}
                 {#if !isAuthenticated || !selectedAddressId}
-                  <AddressForm />
+                  <AddressForm onProvinceChange={handleProvinceChange} />
                 {/if}
               </div>
             {/if}
@@ -644,8 +696,28 @@
             </div>
             <div class="shop-order-summary__row">
               <span>{$i18n.t('checkout.shipping')}</span>
-              <span>{formatPrice(contextQuery.data?.calculateResult?.shippingFeeAmount || 0)}</span>
+              {#if estimateShippingMutation.isPending}
+                <span>{$i18n.t('checkout.calculatingShipping')}</span>
+              {:else if contextQuery.data?.isShippingRequired && contextQuery.data?.calculateResult?.shippingPending}
+                <span>{$i18n.t('checkout.shippingPending')}</span>
+              {:else if (contextQuery.data?.calculateResult?.shippingFeeAmount || 0) === 0}
+                <span>{$i18n.t('checkout.freeShipping')}</span>
+              {:else}
+                <span
+                  >{formatPrice(contextQuery.data?.calculateResult?.shippingFeeAmount || 0)}</span
+                >
+              {/if}
             </div>
+            {#each shippingDetails as detail, index (index)}
+              <div class="shop-order-summary__row shop-order-summary__row--shipping-detail">
+                <span>
+                  {[detail.shippingProfileName, detail.shippingZoneName]
+                    .filter(Boolean)
+                    .join(' · ') || $i18n.t('checkout.shippingDetails')}
+                </span>
+                <span>{formatPrice(detail.shippingFee || 0)}</span>
+              </div>
+            {/each}
             {#if hasDiscount}
               <div class="shop-order-summary__row shop-order-summary__row--discount">
                 <span>{discountLabel}</span>

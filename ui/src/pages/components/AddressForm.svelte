@@ -4,6 +4,12 @@
   import ky from 'ky';
   import i18n from '../../i18n';
 
+  let {
+    onProvinceChange,
+  }: {
+    onProvinceChange?: (code?: string) => void;
+  } = $props();
+
   const queryClient = new QueryClient();
 
   let provinceCode = $state<string>();
@@ -64,6 +70,12 @@
       areaCode = undefined;
     }
   });
+
+  $effect(() => {
+    if (provinceCode) {
+      onProvinceChange?.(provinceCode);
+    }
+  });
 </script>
 
 <div class="shop-checkout__form-row">
@@ -90,6 +102,7 @@
       bind:value={provinceCode}
       required
     >
+      <option value="">{$i18n.t('addressForm.provincePlaceholder')}</option>
       {#each provinceQuery.data ?? [] as province (province.code)}
         <option value={province.code}>{province.name}</option>
       {/each}
