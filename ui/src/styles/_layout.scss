@@ -16,12 +16,20 @@
     font-weight: 700;
     color: var(--shop-gray-900);
     margin: 0 0 var(--shop-spacing-sm) 0;
+
+    .dark & {
+      color: var(--shop-gray-100);
+    }
   }
 
   &__subtitle {
     font-size: var(--shop-font-size-lg);
     color: var(--shop-gray-600);
     margin: 0;
+
+    .dark & {
+      color: var(--shop-gray-300);
+    }
   }
 
   * {

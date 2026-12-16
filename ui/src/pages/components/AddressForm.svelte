@@ -4,6 +4,12 @@
   import ky from 'ky';
   import i18n from '../../i18n';
 
+  let {
+    onProvinceChange,
+  }: {
+    onProvinceChange?: (code?: string) => void;
+  } = $props();
+
   const queryClient = new QueryClient();
 
   let provinceCode = $state<string>();
@@ -88,8 +94,10 @@
       class="shop-select"
       name="userAddress.provinceCode"
       bind:value={provinceCode}
+      onchange={() => onProvinceChange?.(provinceCode)}
       required
     >
+      <option value="">{$i18n.t('addressForm.provincePlaceholder')}</option>
       {#each provinceQuery.data ?? [] as province (province.code)}
         <option value={province.code}>{province.name}</option>
       {/each}
