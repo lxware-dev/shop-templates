@@ -264,6 +264,70 @@
   }
 }
 
+.shop-order-refunds {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shop-spacing-md);
+  }
+
+  &__item {
+    padding: var(--shop-spacing-md);
+    background: var(--shop-gray-50);
+    border: 1px solid var(--shop-gray-200);
+    border-radius: var(--shop-border-radius);
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--shop-spacing-md);
+    flex-wrap: wrap;
+  }
+
+  &__code {
+    margin: 0;
+    font-size: var(--shop-font-size-sm);
+    font-weight: 600;
+    color: var(--shop-gray-900);
+    word-break: break-all;
+  }
+
+  &__amount {
+    margin: var(--shop-spacing-xs) 0 0 0;
+    font-size: var(--shop-font-size-sm);
+    font-weight: 600;
+    color: var(--shop-gray-600);
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shop-spacing-sm);
+    margin: var(--shop-spacing-md) 0 0 0;
+  }
+
+  &__meta-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: var(--shop-spacing-sm);
+    font-size: var(--shop-font-size-sm);
+
+    dt {
+      color: var(--shop-gray-500);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--shop-gray-600);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  }
+}
+
 .shop-order-address {
   &__line {
     margin: 0;
