@@ -86,6 +86,11 @@
               th:if="${order.refundStatus != null && order.refundStatus.name() == 'FULL'}"
               >已全额退款</span
             >
+            <span
+              class="shop-order-badge shop-order-badge--warning"
+              th:if="${order.refundStatus != null && order.refundStatus.name() == 'REQUESTED'}"
+              >退款申请中</span
+            >
           </div>
         </div>
 
@@ -195,6 +200,53 @@
               class="shop-order-item__price"
               th:text="|¥${#numbers.formatDecimal(item.subtotal, 1, 2)}|"
             ></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 退款信息 -->
+      <div class="shop-card" th:if="${!#lists.isEmpty(refunds)}">
+        <h2 class="shop-card__title">退款记录</h2>
+        <div class="shop-order-refunds__list">
+          <div class="shop-order-refunds__item" th:each="refund : ${refunds}">
+            <div class="shop-order-refunds__head">
+              <div>
+                <p class="shop-order-refunds__code" th:text="${refund.refundCode}"></p>
+                <p
+                  class="shop-order-refunds__amount"
+                  th:text="|¥${#numbers.formatDecimal(refund.totalAmount, 1, 2)}|"
+                ></p>
+              </div>
+              <span
+                class="shop-order-badge"
+                th:classappend="|shop-order-badge--${refund.status.name() == 'COMPLETED' ? 'success' : (refund.status.name() == 'REJECTED' or refund.status.name() == 'FAILED' ? 'danger' : (refund.status.name() == 'REQUESTED' ? 'warning' : 'neutral'))}|"
+                th:text="${refund.status.name() == 'REQUESTED' ? '退款申请中' : (refund.status.name() == 'APPROVED' ? '已同意' : (refund.status.name() == 'REJECTED' ? '已拒绝' : (refund.status.name() == 'PROCESSING' ? '退款处理中' : (refund.status.name() == 'COMPLETED' ? '已退款' : (refund.status.name() == 'FAILED' ? '退款失败' : '未知')))))}"
+              ></span>
+            </div>
+            <dl class="shop-order-refunds__meta">
+              <div
+                class="shop-order-refunds__meta-row"
+                th:if="${refund.reason != null and !#strings.isEmpty(refund.reason)}"
+              >
+                <dt>退款原因</dt>
+                <dd th:text="${refund.reason}"></dd>
+              </div>
+              <div
+                class="shop-order-refunds__meta-row"
+                th:if="${refund.adminNotes != null and !#strings.isEmpty(refund.adminNotes)}"
+              >
+                <dt>处理说明</dt>
+                <dd th:text="${refund.adminNotes}"></dd>
+              </div>
+              <div class="shop-order-refunds__meta-row" th:if="${refund.requestedAt != null}">
+                <dt>申请时间</dt>
+                <dd th:text="${#temporals.format(refund.requestedAt, 'yyyy-MM-dd HH:mm')}"></dd>
+              </div>
+              <div class="shop-order-refunds__meta-row" th:if="${refund.completedAt != null}">
+                <dt>完成时间</dt>
+                <dd th:text="${#temporals.format(refund.completedAt, 'yyyy-MM-dd HH:mm')}"></dd>
+              </div>
+            </dl>
           </div>
         </div>
       </div>
