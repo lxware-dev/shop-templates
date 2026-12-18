@@ -313,7 +313,7 @@ packages:
     os: [win32]
 
   '@halo-dev/api-client@file:ui/halo-dev-api-client-2.28.0.tgz':
-    resolution: {integrity: sha512-YAFhwwu3XiOeEVxUTb2AnLqxK45bxFYfTY2UBSV5SqMxcLnHckIz+3LQ6C8vq8E7bXkGtT2RTgGAFA+XnqU6IA==, tarball: file:ui/halo-dev-api-client-2.28.0.tgz}
+    resolution: {integrity: sha512-GiKsgJzz9aQ/l3vATEJvzRwaQ64RPCHxKJSbBbBjcqoQfUcVGUWl7AhZsWAtiHjea9ZCDG12Jrt1qNYphDcUpw==, tarball: file:ui/halo-dev-api-client-2.28.0.tgz}
     version: 2.28.0
     peerDependencies:
       axios: ^1.16.0

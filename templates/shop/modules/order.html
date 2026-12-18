@@ -1,3 +1,94 @@
+<style>
+  .shop-order-fulfillment__label-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shop-spacing-sm);
+  }
+  .shop-order-tracking {
+    border-top: 1px dashed var(--shop-gray-200);
+    padding-top: var(--shop-spacing-sm);
+  }
+  .shop-order-tracking__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--shop-spacing-sm);
+    font-size: var(--shop-font-size-sm);
+    color: var(--shop-color-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+  .shop-order-tracking__summary::-webkit-details-marker {
+    display: none;
+  }
+  .shop-order-tracking__toggle {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .shop-order-tracking__summary::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-left: auto;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: var(--shop-transition);
+  }
+  .shop-order-tracking[open] .shop-order-tracking__summary::after {
+    transform: rotate(-135deg);
+  }
+  .shop-order-tracking__latest {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--shop-gray-500);
+    font-weight: 400;
+  }
+  .shop-order-tracking__timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shop-spacing-md);
+    margin: var(--shop-spacing-md) 0 0;
+    padding: 0 0 0 var(--shop-spacing-md);
+    list-style: none;
+    border-left: 1px solid var(--shop-gray-200);
+  }
+  .shop-order-tracking__event {
+    position: relative;
+  }
+  .shop-order-tracking__event::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: -21px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--shop-gray-300);
+  }
+  .shop-order-tracking__event:first-child::before {
+    background: var(--shop-color-primary);
+  }
+  .shop-order-tracking__description {
+    margin: 0;
+    font-size: var(--shop-font-size-sm);
+    color: var(--shop-gray-800);
+  }
+  .shop-order-tracking__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--shop-spacing-sm);
+    margin: 2px 0 0;
+    font-size: var(--shop-font-size-xs);
+    color: var(--shop-gray-500);
+  }
+  .shop-order-tracking__empty {
+    margin: 0;
+    font-size: var(--shop-font-size-sm);
+    color: var(--shop-gray-500);
+  }
+</style>
+
 <section class="shop-entry shop-order">
   <!-- 访问令牌失效：通过邮箱重新获取访问链接 -->
   <div class="shop-card shop-order-locked" th:if="${locked}">
@@ -269,21 +360,66 @@
         </div>
 
         <div class="shop-order-fulfillment__labels" th:if="${!#lists.isEmpty(fulfillment.labels)}">
-          <div class="shop-order-fulfillment__label" th:each="label : ${fulfillment.labels}">
-            <span class="shop-order-fulfillment__carrier" th:text="${label.carrier}">承运商</span>
-            <a
-              class="shop-order-fulfillment__tracking"
-              th:if="${label.trackingUrl != null}"
-              th:href="${label.trackingUrl}"
-              target="_blank"
-              rel="noopener noreferrer"
-              th:text="${label.trackingNumber}"
-            ></a>
-            <span
-              class="shop-order-fulfillment__tracking"
-              th:if="${label.trackingUrl == null}"
-              th:text="${label.trackingNumber}"
-            ></span>
+          <div
+            class="shop-order-fulfillment__label-block"
+            th:each="label : ${fulfillment.labels}"
+            th:with="shipment=${shipmentsByLabelId != null ? shipmentsByLabelId.get(label.id) : null}"
+          >
+            <div class="shop-order-fulfillment__label">
+              <span class="shop-order-fulfillment__carrier" th:text="${label.carrier}">承运商</span>
+              <a
+                class="shop-order-fulfillment__tracking"
+                th:if="${label.trackingUrl != null}"
+                th:href="${label.trackingUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                th:text="${label.trackingNumber}"
+              ></a>
+              <span
+                class="shop-order-fulfillment__tracking"
+                th:if="${label.trackingUrl == null}"
+                th:text="${label.trackingNumber}"
+              ></span>
+              <span
+                class="shop-order-badge"
+                th:if="${shipment != null and shipment.status != null}"
+                th:classappend="|shop-order-badge--${shipment.status.name() == 'DELIVERED' ? 'success' : (shipment.status.name() == 'EXCEPTION' ? 'danger' : 'warning')}|"
+                th:text="${shipment.status.name() == 'PENDING' ? '待揽收' : (shipment.status.name() == 'PICKED_UP' ? '已揽收' : (shipment.status.name() == 'IN_TRANSIT' ? '运输中' : (shipment.status.name() == 'DELIVERED' ? '已签收' : '物流异常')))}"
+              ></span>
+            </div>
+            <details
+              class="shop-order-tracking"
+              th:if="${shipment != null and !#lists.isEmpty(shipment.events)}"
+            >
+              <summary class="shop-order-tracking__summary">
+                <span class="shop-order-tracking__toggle">查看物流</span>
+                <span
+                  class="shop-order-tracking__latest"
+                  th:text="${shipment.events[0].description}"
+                ></span>
+              </summary>
+              <ol class="shop-order-tracking__timeline">
+                <li class="shop-order-tracking__event" th:each="event : ${shipment.events}">
+                  <p class="shop-order-tracking__description" th:text="${event.description}"></p>
+                  <p class="shop-order-tracking__meta">
+                    <span th:if="${event.location != null}" th:text="${event.location}"></span>
+                    <time
+                      th:if="${event.occurredAt != null}"
+                      th:text="${#temporals.format(event.occurredAt, 'yyyy-MM-dd HH:mm')}"
+                    ></time>
+                  </p>
+                </li>
+              </ol>
+            </details>
+            <p
+              class="shop-order-tracking__empty"
+              th:if="${shipment == null or #lists.isEmpty(shipment.events)}"
+            >
+              暂无物流动态
+            </p>
+            <p class="shop-order-tracking__empty" th:if="${shipment != null and shipment.degraded}">
+              物流服务暂不可用，当前展示最近一次同步的轨迹。
+            </p>
           </div>
         </div>
 
@@ -358,9 +494,23 @@
           <span>商品小计</span>
           <span th:text="|¥${#numbers.formatDecimal(order.subtotalAmount, 1, 2)}|"></span>
         </div>
-        <div class="shop-order-summary__row" th:if="${order.shippingAmount != null}">
+        <div
+          class="shop-order-summary__row"
+          th:if="${order.shippingAmount != null and (order.shippingAmount > 0 or order.shippingDetails != null and !order.shippingDetails.isEmpty())}"
+        >
           <span>运费</span>
           <span th:text="|¥${#numbers.formatDecimal(order.shippingAmount, 1, 2)}|"></span>
+        </div>
+        <div
+          class="shop-order-summary__row"
+          th:each="detail : ${order.shippingDetails}"
+          th:if="${order.shippingDetails != null}"
+          style="font-size: 12px; color: var(--shop-gray-500); margin-top: -4px"
+        >
+          <span
+            th:text="|${detail.shippingProfileName ?: ''}${detail.shippingProfileName != null and detail.shippingZoneName != null ? ' · ' : ''}${detail.shippingZoneName ?: ''}|"
+          ></span>
+          <span th:text="|¥${#numbers.formatDecimal(detail.shippingFee, 1, 2)}|"></span>
         </div>
         <div
           class="shop-order-summary__row shop-order-summary__row--discount"
