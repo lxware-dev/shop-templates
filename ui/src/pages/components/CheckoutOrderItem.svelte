@@ -33,7 +33,11 @@
     />
   {/if}
   <div class="shop-order-item__info">
-    <a href={`/shop/product/${item.product?.id}`} target="_blank" class="shop-order-item__name">
+    <a
+      href={item.product?.permalink || `/shop/product/${item.product?.id}`}
+      target="_blank"
+      class="shop-order-item__name"
+    >
       {item.product?.title}
     </a>
     {#if isSubscription}

@@ -160,6 +160,8 @@
     "guestLoginPrompt": "如果這個郵箱已經註冊，請先登入後再結帳。",
     "subscriptionRequiresLogin": "訂閱商品需要登入後購買。",
     "contextLoadFailed": "結算資訊載入失敗，請重試",
+    "priceChanged": "商品價格已發生變化，請確認最新金額後重新提交",
+    "submitFailed": "提交訂單失敗，請稍後重試",
     "submitting": "提交中…"
   },
   "addressForm": {

@@ -130,7 +130,10 @@
     </div>
   {/if}
   <div class="shop-cart-item__info">
-    <a href={`/shop/product/${item.product?.id}`} class="shop-cart-item__name">
+    <a
+      href={item.product?.permalink || `/shop/product/${item.product?.id}`}
+      class="shop-cart-item__name"
+    >
       {item.product?.title}
     </a>
     {#if isSubscription}

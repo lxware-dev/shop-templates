@@ -160,6 +160,8 @@
     "guestLoginPrompt": "If this email already belongs to an account, log in before checking out.",
     "subscriptionRequiresLogin": "Subscription products require you to log in.",
     "contextLoadFailed": "Failed to load checkout. Please try again.",
+    "priceChanged": "The price has changed. Please review the updated amount and submit again.",
+    "submitFailed": "Failed to submit the order. Please try again.",
     "submitting": "Submitting…"
   },
   "addressForm": {

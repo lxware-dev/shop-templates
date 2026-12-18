@@ -29,7 +29,11 @@
     />
   {/if}
   <div class="shop-order-item__info">
-    <a href={`/shop/product/${item.productId}`} target="_blank" class="shop-order-item__name">
+    <a
+      href={item.permalink || `/shop/product/${item.productId}`}
+      target="_blank"
+      class="shop-order-item__name"
+    >
       {item.itemTitle}
     </a>
     <SubscriptionLineMeta productId={item.productId} variantId={item.productVariantId} />

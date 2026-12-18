@@ -26,6 +26,7 @@
 @include meta.load-css('pages/product');
 @include meta.load-css('pages/cart');
 @include meta.load-css('pages/checkout');
+@include meta.load-css('pages/checkout-success');
 @include meta.load-css('pages/payments');
 @include meta.load-css('pages/order');
 

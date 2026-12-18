@@ -160,6 +160,8 @@
     "guestLoginPrompt": "Si este correo ya pertenece a una cuenta, inicie sesión antes de pagar.",
     "subscriptionRequiresLogin": "Los productos de suscripción requieren iniciar sesión.",
     "contextLoadFailed": "No se pudo cargar el pago. Inténtalo de nuevo.",
+    "priceChanged": "El precio ha cambiado. Revisa el importe actualizado y vuelve a enviar el pedido.",
+    "submitFailed": "No se pudo enviar el pedido. Inténtalo de nuevo.",
     "submitting": "Enviando…"
   },
   "addressForm": {

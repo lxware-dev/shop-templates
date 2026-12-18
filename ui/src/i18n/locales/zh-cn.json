@@ -160,6 +160,8 @@
     "guestLoginPrompt": "如果这个邮箱已经注册，请先登录后再结账。",
     "subscriptionRequiresLogin": "订阅商品需要登录后购买。",
     "contextLoadFailed": "结算信息加载失败，请重试",
+    "priceChanged": "商品价格已发生变化，请确认最新金额后重新提交",
+    "submitFailed": "提交订单失败，请稍后重试",
     "submitting": "提交中…"
   },
   "addressForm": {

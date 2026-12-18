@@ -19,6 +19,7 @@
   } from '@tanstack/svelte-query';
   import ky from 'ky';
   import {
+    type CalculateResult,
     type CheckoutContextResponse,
     type UserAddressResponse,
     type CustomerCouponResponse,
@@ -415,6 +416,93 @@
   });
 
   let submitting = $state(false);
+
+  type CheckoutProblem = {
+    detail?: string;
+    detailMessageCode?: string;
+  };
+
+  function pricingSnapshot(result?: CalculateResult) {
+    if (!result) return '';
+    return JSON.stringify({
+      originalTotalAmount: result.originalTotalAmount,
+      saleTotalAmount: result.saleTotalAmount,
+      totalDiscountAmount: result.totalDiscountAmount,
+      shippingFeeAmount: result.shippingFeeAmount,
+      shippingDetails: result.shippingDetails?.map((detail) => [
+        detail.shippingProfileName,
+        detail.shippingZoneName,
+        detail.shippingFee,
+      ]),
+      discountAmount: result.discountAmount,
+      couponDiscountAmount: result.couponDiscountAmount,
+      payableAmount: result.payableAmount,
+      items: result.itemDetails?.map((item) => [
+        item.productVariantId,
+        item.salePrice,
+        item.originalPrice,
+        item.quantity,
+      ]),
+    });
+  }
+
+  async function handleSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    if (submitting) return;
+
+    const form = event.currentTarget as HTMLFormElement;
+    if (!form.reportValidity()) return;
+
+    submitting = true;
+    let redirecting = false;
+    const previousSnapshot = pricingSnapshot(contextQuery.data?.calculateResult);
+    const formData = new FormData(form);
+    const body = new URLSearchParams();
+    formData.forEach((value, key) => body.append(key, String(value)));
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body,
+        headers: { 'X-XSRF-TOKEN': csrfToken },
+        credentials: 'same-origin',
+        redirect: 'follow',
+      });
+
+      if (response.ok) {
+        redirecting = true;
+        window.location.assign(response.url);
+        return;
+      }
+
+      let problem: CheckoutProblem | null = null;
+      try {
+        problem = (await response.json()) as CheckoutProblem;
+      } catch {
+        problem = null;
+      }
+
+      const refreshed = await contextQuery.refetch();
+      const refreshedResult = refreshed.data?.calculateResult;
+      const priceChanged =
+        problem?.detailMessageCode === 'problemDetail.ecommerce.checkout.priceChanged' ||
+        (previousSnapshot !== '' &&
+          refreshedResult != null &&
+          pricingSnapshot(refreshedResult) !== previousSnapshot);
+
+      if (priceChanged) {
+        toast.error(get(i18n).t('checkout.priceChanged'));
+      } else {
+        toast.error(problem?.detail || get(i18n).t('checkout.submitFailed'));
+      }
+    } catch {
+      toast.error(get(i18n).t('checkout.submitFailed'));
+    } finally {
+      if (!redirecting) {
+        submitting = false;
+      }
+    }
+  }
 </script>
 
 <Toaster richColors position="top-center" />
@@ -445,7 +533,7 @@
       action={`/shop/checkout/${contextId}/submit`}
       method="POST"
       class="shop-checkout"
-      onsubmit={() => (submitting = true)}
+      onsubmit={handleSubmit}
     >
       <input type="hidden" name="_csrf" value={csrfToken} />
 
