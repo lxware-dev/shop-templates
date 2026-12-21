@@ -7,12 +7,22 @@
  * variant purchase-limit fields, declare them here so the storefront can use
  * them in a type-safe way.
  *
- * Remove this file once `maxPerOrder` / `maxPerUser` are present in the
- * generated `ProductVariantResponse`.
+ * Remove the variant declarations once `maxPerOrder` / `maxPerUser` are
+ * present in the generated `ProductVariantResponse`, and remove the Airwallex
+ * declarations once `AIRWALLEX` and its payload fields are present in the
+ * generated payment types.
  */
 import '@halo-dev/api-client';
 
 declare module '@halo-dev/api-client' {
+  interface PaymentInitiateAirwallexPayload {
+    checkoutUrl?: string;
+  }
+
+  interface PaymentInitiateGatewayPayload {
+    airwallex?: PaymentInitiateAirwallexPayload;
+  }
+
   interface ProductVariantResponse {
     /**
      * Pricing mode of the variant: `FIXED` or `INQUIRY`.

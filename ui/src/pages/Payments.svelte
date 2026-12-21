@@ -38,6 +38,7 @@
   import BankTransfer from './components/payment-methods/BankTransfer.svelte';
   import WeChat from './components/payment-methods/WeChat.svelte';
   import Stripe from './components/payment-methods/Stripe.svelte';
+  import Airwallex from './components/payment-methods/Airwallex.svelte';
   import EasyPay from './components/payment-methods/EasyPay.svelte';
   import i18n from '../i18n';
 
@@ -289,6 +290,8 @@
     [PaymentInitiateResponsePaymentProviderEnum.WechatPay]: WeChat,
     [PaymentInitiateResponsePaymentProviderEnum.Stripe]: Stripe,
     [PaymentInitiateResponsePaymentProviderEnum.EasyPay]: EasyPay,
+    // AIRWALLEX is not yet part of the packaged API client's provider enum.
+    AIRWALLEX: Airwallex,
   };
 
   let PaymentMethodComponent = $derived(
