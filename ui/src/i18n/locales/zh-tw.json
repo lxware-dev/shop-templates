@@ -11,7 +11,8 @@
     "providers": {
       "alipay": "支付寶",
       "wechat": "微信",
-      "stripe": "Stripe"
+      "stripe": "Stripe",
+      "airwallex": "Airwallex"
     },
     "retry": "重試"
   },
@@ -216,6 +217,7 @@
     "wechatUnavailable": "暫無微信支付資訊，請聯絡管理員",
     "wechatH5RedirectTip": "將在目前頁面跳轉至微信完成支付，支付完成後會回到此頁。",
     "stripeUnavailable": "暫無 Stripe 支付資訊，請聯絡管理員",
+    "airwallexUnavailable": "暫無 Airwallex 支付資訊，請聯絡管理員",
     "manualUnavailable": "暫無手動支付資訊，請聯絡管理員",
     "bankTransferUnavailable": "暫無銀行轉帳資訊，請聯絡管理員",
     "alipayTitle": "支付寶支付",

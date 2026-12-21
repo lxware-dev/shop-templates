@@ -11,7 +11,8 @@
     "providers": {
       "alipay": "Alipay",
       "wechat": "WeChat",
-      "stripe": "Stripe"
+      "stripe": "Stripe",
+      "airwallex": "Airwallex"
     },
     "retry": "Reintentar"
   },
@@ -216,6 +217,7 @@
     "wechatUnavailable": "La información de pago de WeChat no está disponible. Póngase en contacto con el administrador.",
     "wechatH5RedirectTip": "WeChat Pay se abre en esta página. Al terminar, volverás aquí.",
     "stripeUnavailable": "La información de pago de Stripe no está disponible. Póngase en contacto con el administrador.",
+    "airwallexUnavailable": "La información de pago de Airwallex no está disponible. Póngase en contacto con el administrador.",
     "manualUnavailable": "La información de pago manual no está disponible. Póngase en contacto con el administrador.",
     "bankTransferUnavailable": "La información de transferencia bancaria no está disponible. Póngase en contacto con el administrador.",
     "alipayTitle": "Pago con Alipay",
